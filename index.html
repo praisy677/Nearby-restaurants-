@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nearby Restaurants</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background:#f7f7fb; color:#222; }
+    header { background:#ff7043; color:#fff; padding:12px 16px; text-align:center; }
+    #app { display:flex; flex-direction:column; gap:8px; padding:10px; }
+    .controls { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+    button { padding:10px 14px; border:0; border-radius:8px; background:#222; color:#fff; font-weight:600; }
+    #status { text-align:center; font-size:14px; }
+    .layout { display:flex; gap:10px; }
+    #map { height:65vh; flex:1; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.1); }
+    #list { width:320px; max-width:45vw; height:65vh; overflow:auto; background:#fff; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.1); padding:8px; }
+    .item { padding:10px; border-bottom:1px solid #eee; text-align:left; }
+    .item h4 { margin:0 0 6px; font-size:16px; }
+    .badge { display:inline-block; font-size:12px; padding:2px 6px; border-radius:6px; background:#ffecb3; margin-left:6px; }
+    @media (max-width: 800px){
+      .layout { flex-direction:column; }
+      #list { width:100%; max-width:100%; height:40vh; }
+      #map { height:50vh; }
+    }
+  </style>
+</head>
+<body>
+  <header>🍴 Nearby Restaurants</header>
+
+  <div id="app">
+    <div class="controls">
+      <button id="useLocationBtn">Use my location</button>
+      <button id="chennaiBtn">Try Chennai (demo)</button>
+    </div>
+    <div id="status">Tip: Allow location when your browser asks.</div>
+    <div class="layout">
+      <div id="map"></div>
+      <div id="list"></div>
+    </div>
+  </div>
+
+  <script>
+    let map, placesService, infoWindow;
+    const listEl = document.getElementById("list");
+    const statusEl = document.getElementById("status");
+
+    function initMap() {
+      const start = { lat: 13.0827, lng: 80.2707 }; // default: Chennai
+      map = new google.maps.Map(document.getElementById("map"), { center: start, zoom: 14 });
+      placesService = new google.maps.places.PlacesService(map);
+      infoWindow = new google.maps.InfoWindow();
+      // Initial demo load
+      searchRestaurants(start);
+    }
+
+    function searchRestaurants(location) {
+      map.setCenter(location);
+      listEl.innerHTML = "<div class='item'>Loading restaurants…</div>";
+
+      // mark user/default spot
+      new google.maps.Marker({
+        position: location, map,
+        title: "You are here",
+        icon: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png"
+      });
+
+      placesService.nearbySearch(
+        { location, radius: 2000, type: ["restaurant"] },
+        (results, status) => {
+          if (status !== google.maps.places.PlacesServiceStatus.OK || !results?.length) {
+            listEl.innerHTML = "<div class='item'>No restaurants found nearby.</div>";
+            return;
+          }
+          listEl.innerHTML = "";
+          results.forEach((place, idx) => addPlace(place, idx));
+        }
+      );
+    }
+
+    function addPlace(place, idx) {
+      // marker
+      const marker = new google.maps.Marker({
+        map,
+        position: place.geometry.location,
+        title: place.name
+      });
+      marker.addListener("click", () => {
+        infoWindow.setContent(`<strong>${place.name}</strong><br>${place.vicinity || ""}`);
+        infoWindow.open(map, marker);
+      });
+
+      // list item
+      const li = document.createElement("div");
+      li.className = "item";
+      const rating = place.rating ? `<span class="badge">★ ${place.rating}</span>` : "";
+      li.innerHTML = `<h4>${place.name} ${rating}</h4>
+        <div>${place.vicinity || "—"}</div>`;
+      li.onclick = () => {
+        map.panTo(place.geometry.location);
+        map.setZoom(16);
+        google.maps.event
