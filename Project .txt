@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Nearby Restaurants</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="main-bg">
+<section class="hero">
+<h1>
+<span class="emoji">🍽️</span>
+Find the Best <span class="accent">Nearby Restaurants</span>
+</h1>
+<p class="subtitle">Tailored recommendations based on your taste and budget</p>
+</section>
+<section class="form-section">
+<form id="preferencesForm">
+<div class="form-group">
+<label for="cuisine">Cuisine Type</label>
+<select id="cuisine" name="cuisine">
+<option value="">Any</option>
+<option value="Italian">Italian</option>
+<option value="Chinese">Chinese</option>
+<option value="Indian">Indian</option>
+<option value="Mexican">Mexican</option>
+<option value="American">American</option>
+</select>
+</div>
+<div class="form-group">
+<label for="budget">Budget</label>
+<select id="budget" name="budget">
+<option value="">Any</option>
+<option value="low">$ (Low)</option>
+<option value="medium">$$ (Medium)</option>
+<option value="high">$$$ (High)</option>
+</select>
+</div>
+<button type="submit">Find Restaurants</button>
+</form>
+</section>
+<section id="results"></section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>
